@@ -9,10 +9,10 @@ responde por ruta. Si una pide una dirección que no está en la tabla, recibe u
 
 | Archivo | Qué comprueba | Hallazgo |
 |---|---|---|
-| `destino.test.ts` | Que una dirección elegida por el contenido del sitio no llegue a pedirse si es interna —el `<iframe>` **y** el espejo que ese `<iframe>` publica, que son dos guardas distintas—, que un cuerpo de 9 MiB se corte, que el plugin declare su tope en cada petición y que la base interna configurada a mano siga funcionando | H-02, H-04 |
-| `redaccion.test.ts` | Que la clave de TMDB no aparezca en el mensaje de un 401 ni de un corte de red, sin perder el diagnóstico | H-01 |
-| `sin-fetch-global.test.ts` | Que ningún plugin llame al `fetch` global **y** que los seis lean la capacidad del motor: la línea base está en cero y cualquier llamada nueva la deja en rojo | H-02 |
-| `conformidad.test.ts` | Que los seis sigan cumpliendo el contrato del SDK. Se salta si `@nn-anime/provider-sdk` no está —este repositorio no lo trae, el motor sí— y con él es la misma comprobación que hace la aplicación al cargar | — |
+| `destino.test.ts` | Que una dirección elegida por el contenido del sitio no llegue a pedirse si es interna, que un cuerpo de 9 MiB se corte y que el plugin declare su tope en cada petición | H-02, H-04 |
+| `redaccion.test.ts` | Que el token de un reproductor no aparezca en el mensaje de un estado que no es 2xx, sin perder el diagnóstico | H-01 |
+| `sin-fetch-global.test.ts` | Que ningún plugin llame al `fetch` global **y** que los tres lean la capacidad del motor: la línea base está en cero y cualquier llamada nueva la deja en rojo | H-02 |
+| `conformidad.test.ts` | Que los tres sigan cumpliendo el contrato del SDK. Se salta si `@nn-anime/provider-sdk` no está —este repositorio no lo trae, el motor sí— y con él es la misma comprobación que hace la aplicación al cargar | — |
 
 ## Cómo interceptan la red
 

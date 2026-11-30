@@ -1,61 +1,62 @@
 /**
- * H-01: la clave de TMDB no puede salir en el mensaje de un fallo.
+ * H-01: el testigo de un reproductor no puede salir en el mensaje de un fallo.
  *
- * El sitio publica su clave en el bundle y el plugin la lee en ejecución: aquí se
- * sirve una clave conocida y se fuerzan los dos caminos de fallo —un estado que
- * no es 2xx y un corte de red—. El motor redacta por **nombre de clave**, así que
+ * Las direcciones de `jkanime` llevan la firma del manifiesto o el testigo del
+ * servidor en la consulta (`?token=…`), y es una credencial: quien la lea puede
+ * pedir el video por su cuenta. El motor redacta por **nombre de clave**, así que
  * una credencial dentro de una cadena sólo la quita quien la escribe.
+ *
+ * Aquí se sirve una página de episodio con un reproductor firmado y se fuerza el
+ * camino de fallo que sí nombra la dirección: un estado que no es 2xx.
  */
 import { describe, expect, test } from 'bun:test'
 import { espiarFetch, opcionesDePrueba, type RespuestaFalsa } from './apoyo'
 
-const proveedor = (await import('../../providers/cuevana3')).default
+const proveedor = (await import('../../providers/jkanime')).default
 
-const CLAVE = 'abcdef0123456789abcdef0123456789'
-const BUNDLE = `var x = { ADSKEY: atob("${Buffer.from(CLAVE).toString('base64')}") };`
-const PAGINA = '<html><body><script src="/f0/1d9/tr/smartlinks/uno.js"></script></body></html>'
+const TOKEN = 'token-secreto'
+const JUGADOR = `https://um.example/player/uno?token=${TOKEN}`
+const ref = (value: string) => ({ providerId: 'jkanime', value })
 
-function montar(tmdb: () => RespuestaFalsa): ReturnType<typeof espiarFetch> {
+const PAGINA = `<html><body><script>video[0] = '<iframe src="${JUGADOR}"></iframe>';</script></body></html>`
+
+function montar(jugador: () => RespuestaFalsa): ReturnType<typeof espiarFetch> {
   return espiarFetch((url) => {
-    if (url.pathname === '/inicio') return { body: PAGINA }
-    if (url.pathname === '/f0/1d9/tr/smartlinks/uno.js') return { body: BUNDLE }
-    if (url.host === 'api.themoviedb.org') return tmdb()
+    if (url.pathname === '/naruto/1/') return { body: PAGINA }
+    if (url.pathname === '/player/uno') return jugador()
 
     return undefined
   })
 }
 
-describe('la clave de TMDB no viaja en el error', () => {
+async function falloDe(jugador: () => RespuestaFalsa): Promise<string> {
+  const { fetch } = montar(jugador)
+
+  try {
+    await proveedor.resolveStream(
+      { episodeRef: ref('naruto/1'), mode: 'sub' },
+      opcionesDePrueba(fetch),
+    )
+    return ''
+  } catch (causa) {
+    return String(causa)
+  }
+}
+
+describe('el token del reproductor no viaja en el error', () => {
   test('ni con un estado que no es 2xx', async () => {
-    const { fetch } = montar(() => ({ body: '{"status_code":7}', status: 401 }))
+    const fallo = await falloDe(() => ({ body: 'nada', status: 403 }))
 
-    const fallo = await proveedor.search('avatar', opcionesDePrueba(fetch)).catch((causa) => causa)
-
-    expect(String(fallo)).not.toContain(CLAVE)
-    expect(String(fallo)).toContain('[redactado]')
-  })
-
-  test('ni con un corte de red', async () => {
-    const { fetch } = montar(() => {
-      throw new TypeError('fetch failed')
-    })
-
-    const fallo = await proveedor.search('avatar', opcionesDePrueba(fetch)).catch((causa) => causa)
-
-    expect(String(fallo)).not.toContain(CLAVE)
-    expect(String(fallo)).toContain('[redactado]')
+    expect(fallo).not.toContain(TOKEN)
+    expect(fallo).toContain('[redactado]')
   })
 
   test('el mensaje sigue diciendo dónde falló', async () => {
-    const { fetch } = montar(() => ({ body: 'nada', status: 429 }))
-
-    const fallo = String(
-      await proveedor.search('avatar', opcionesDePrueba(fetch)).catch((causa) => causa),
-    )
+    const fallo = await falloDe(() => ({ body: 'nada', status: 403 }))
 
     // Sin el motivo, el mensaje no sirve para arreglar nada: lo que se quita es la
     // credencial, no el diagnóstico.
-    expect(fallo).toContain('api.themoviedb.org')
-    expect(fallo).toContain('429')
+    expect(fallo).toContain('um.example')
+    expect(fallo).toContain('403')
   })
 })

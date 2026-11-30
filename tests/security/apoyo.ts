@@ -3,8 +3,8 @@
  *
  * Construye la **capacidad de red** de mentira que un plugin recibe en
  * `CallOptions.fetch`, y ya no intercepta el `fetch` global: desde la migración
- * los seis salen por la capacidad, y `sin-fetch-global.test.ts` impide que vuelva
- * una llamada al global.
+ * los tres salen por la capacidad, y `sin-fetch-global.test.ts` impide que
+ * vuelva una llamada al global.
  *
  * La capacidad de verdad —la que aplica la lista blanca de destinos, resuelve el
  * nombre y fija la dirección— vive en el motor y se prueba allí. Aquí la de
