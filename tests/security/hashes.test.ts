@@ -34,9 +34,9 @@ const lineas = readFileSync(SUMAS, 'utf8')
   })
 
 describe('los hashes de los plugins', () => {
-  test('el archivo tiene los tres y ningún nombre repetido', () => {
-    expect(lineas).toHaveLength(3)
-    expect(new Set(lineas.map((uno) => uno.archivo)).size).toBe(3)
+  test('el archivo tiene los cuatro y ningún nombre repetido', () => {
+    expect(lineas).toHaveLength(4)
+    expect(new Set(lineas.map((uno) => uno.archivo)).size).toBe(4)
   })
 
   for (const { esperado, archivo } of lineas) {

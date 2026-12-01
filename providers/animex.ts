@@ -499,6 +499,13 @@ const proveedor: Provider = {
   capabilities: {
     search: true,
     sub: true,
+    /*
+     * AnimeX publica subtítulos y doblaje **en inglés**, no en español. Sin
+     * declararlo, Ajustes y la ficha mostraban «subtitulado» y «doblado» igual
+     * que una fuente en español, y los dos botones llevaban a audios distintos.
+     */
+    subLanguage: 'en',
+    dubLanguage: 'en',
     dub: true,
     trending: false,
     feed: false,

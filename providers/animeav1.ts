@@ -590,7 +590,9 @@ const proveedor: Provider = {
   capabilities: {
     search: true,
     sub: true,
+    subLanguage: 'es',
     dub: true,
+    dubLanguage: 'es',
     trending: true,
     feed: false,
     media: 'anime',

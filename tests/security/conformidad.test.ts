@@ -39,7 +39,7 @@ if (inspectConformance === undefined) {
 
 const suite = inspectConformance === undefined ? describe.skip : describe
 
-suite('los tres cumplen el contrato del SDK', () => {
+suite('los cuatro cumplen el contrato del SDK', () => {
   for (const archivo of archivos) {
     test(archivo, async () => {
       const modulo = (await import(`../../providers/${archivo}`)) as { default?: unknown }

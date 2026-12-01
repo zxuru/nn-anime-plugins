@@ -802,6 +802,8 @@ const jkanime: Provider = {
   capabilities: {
     search: true,
     sub: true,
+    /* Las pistas de este sitio están en español, como el resto de su catálogo. */
+    subLanguage: 'es',
     dub: false,
     trending: true,
     feed: true,

@@ -16,18 +16,19 @@ reales van aquí, separados a propósito.
 | `jkanime` | [jkanime.net](https://jkanime.net) | `anime` | sí | sí | no | sí | sí | sí |
 | `animeav1` | [animeav1.com](https://animeav1.com) | `anime` | sí | sí | sí | sí | no | no |
 | `animex` | [animex.one](https://animex.one) | `anime` | sí | sí | sí | no | no | no |
+| `monoschinos2` | [vww.monoschinos2.net](https://vww.monoschinos2.net) | `anime` | sí | sí | no | no | no | sí |
 
-Los tres son adaptadores de lectura: piden las páginas del sitio, extraen lo que el contrato pide y
+Los cuatro son adaptadores de lectura: piden las páginas del sitio, extraen lo que el contrato pide y
 devuelven datos. Ninguno descarga, aloja ni redistribuye contenido, y ninguno guarda credenciales
 —no hay ninguna que guardar.
 
-Los tres declaran además `capabilities.media`, que es lo que nn-anime lee para saber **en qué mitad de
-la aplicación** se busca en cada fuente: `anime` en `jkanime`, `animeav1` y `animex`. El campo es
+Los cuatro declaran además `capabilities.media`, que es lo que nn-anime lee para saber **en qué mitad de
+la aplicación** se busca en cada fuente: `anime` en `jkanime`, `animeav1`, `animex` y `monoschinos2`. El campo es
 opcional y ausente significa `anime`, que es lo que eran los plugins de antes; aquí se escribe en los
-tres para que cada archivo diga lo que sirve sin que haya que deducirlo, y para que la tabla de arriba y
+cuatro para que cada archivo diga lo que sirve sin que haya que deducirlo, y para que la tabla de arriba y
 el código no puedan decir cosas distintas.
 
-Hoy los tres sirven **anime**, así que la mitad de películas de la aplicación —películas, series y
+Hoy los cuatro sirven **anime**, así que la mitad de películas de la aplicación —películas, series y
 doramas— no tiene fuente en este repositorio. Una fuente que sirviera las dos cosas declararía `both` y
 repartiría por el `kind` de cada título, que es lo que distingue una película del resto.
 
@@ -77,12 +78,12 @@ Las reglas que este repositorio se pone a sí mismo:
 ## Seguridad
 
 Estos archivos se ejecutan **dentro del proceso de nn-anime, sin sandbox y con los permisos de quien
-los copia**: el aviso de arriba no es retórico. Éstas son las guardas que llevan los tres, para que
+los copia**: el aviso de arriba no es retórico. Éstas son las guardas que llevan los cuatro, para que
 una revisión futura sepa qué no se puede quitar sin querer:
 
 | Guarda | Dónde | Por qué |
 |---|---|---|
-| Salida a la red | `CallOptions.fetch`, en los tres | Es la capacidad del motor: lista blanca de destinos, el nombre resuelto **una vez** y la dirección fijada antes de conectar. El `fetch` global se saltaría las tres cosas, y `sin-fetch-global.test.ts` impide que vuelva |
+| Salida a la red | `CallOptions.fetch`, en los cuatro | Es la capacidad del motor: lista blanca de destinos, el nombre resuelto **una vez** y la dirección fijada antes de conectar. El `fetch` global se saltaría las tres cosas, y `sin-fetch-global.test.ts` impide que vuelva |
 | Redacción de credenciales | `sinCredenciales()`, en `jkanime`, que mete una dirección en un mensaje | El motor redacta **por nombre de clave**: una credencial dentro de una cadena sólo la ve quien la escribe |
 | Destino del contenido | `destinoDeContenidoAceptable()`, en los dos que siguen una dirección elegida por el sitio | Una página comprometida no puede hacer que el plugin pida tu router, tu `127.0.0.1` ni `169.254.169.254` |
 | Tope de cuerpo | `maxBytes` en cada petición, y `cuerpo()` lo vuelve a mirar | El motor corta por bytes **mientras llega**; la cuenta del plugin es la segunda defensa, no la única |
@@ -99,7 +100,7 @@ Un límite que conviene saber:
 
 ### Integridad de lo que copias
 
-`SHA256SUMS` lleva el hash de los tres archivos. Sirve para lo que sirve un hash guardado junto al
+`SHA256SUMS` lleva el hash de los cuatro archivos. Sirve para lo que sirve un hash guardado junto al
 código: comprobar que lo instalado es lo que leíste, no para defenderte de un repositorio
 comprometido —quien pueda escribir aquí reescribe los dos—. Se regenera y se comprueba con:
 
@@ -113,7 +114,7 @@ ejecuta puede cambiar sin que hagas nada.
 
 ### Si quieres aislarlos
 
-Copiar sólo lo que hayas leído es la mitigación barata. La mitad de la cara ya está hecha: los tres
+Copiar sólo lo que hayas leído es la mitigación barata. La mitad de la cara ya está hecha: los cuatro
 salen a la red por la **capacidad del motor** —`CallOptions.fetch`—, con la lista blanca de destinos,
 el nombre resuelto una vez y la dirección fijada, así que a dónde se les puede mandar ya no lo decide
 cada archivo. Lo que falta es la otra mitad: **sacarlos del proceso** de la aplicación. El motor tiene

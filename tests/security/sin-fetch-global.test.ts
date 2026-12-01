@@ -19,6 +19,7 @@ const LINEA_BASE: Readonly<Record<string, number>> = {
   'animeav1.ts': 0,
   'animex.ts': 0,
   'jkanime.ts': 0,
+  'monoschinos2.ts': 0,
 }
 
 /** Un `fetch(` que no venga de una propiedad: `opciones.fetch(` no cuenta. */
@@ -52,13 +53,13 @@ describe('ningún plugin llama al `fetch` global', () => {
    * a la red —o que volviera al global con una llamada que el patrón no ve—
    * pasaría la primera mitad sin que nadie lo notara.
    */
-  test('los tres leen la capacidad del motor', () => {
+  test('los cuatro leen la capacidad del motor', () => {
     for (const archivo of Object.keys(LINEA_BASE)) {
       expect(/opciones\.fetch|options\.fetch/.test(fuenteDe(archivo))).toBe(true)
     }
   })
 
-  test('están exactamente los tres proveedores de la línea base', () => {
+  test('están exactamente los cuatro proveedores de la línea base', () => {
     const archivos = readdirSync(DIRECTORIO)
       .filter((uno) => uno.endsWith('.ts'))
       .sort()
